@@ -35,6 +35,7 @@ h1{font-family:var(--serif);font-size:26px;font-weight:800;line-height:1.5}
 .drop p{margin:0;color:var(--ink-soft);font-size:14px}
 .drop .big{font-size:15.5px;color:var(--ink);font-weight:700;margin-bottom:4px}
 input[type=file]{display:none}
+.drop:focus-visible,.btn:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;background:var(--card)}
 th{background:var(--ink);color:#fff;font-weight:500;text-align:left;padding:7px 10px;font-size:12px;white-space:nowrap}
@@ -81,7 +82,7 @@ footer a:hover{text-decoration:underline}
 <!-- STEP 1: ファイル投入 -->
 <div class="step" id="step1">
   <h2><span class="no">STEP 1</span>ファイルを入れる</h2>
-  <div class="drop" id="drop">
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="CSV・Excelファイルを選択（クリックまたはドラッグ＆ドロップ、複数選択できます）">
     <p class="big">ここにCSV・Excelファイルをまとめてドラッグ&ドロップ</p>
     <p>またはクリックしてファイルを選択（複数選択できます）</p>
   </div>
@@ -102,7 +103,7 @@ footer a:hover{text-decoration:underline}
 <div class="step disabled" id="step3">
   <h2><span class="no">STEP 3</span>集計のしかたを選ぶ</h2>
   <p style="font-size:13.5px"><b>何でまとめますか？</b>（例: 支店名・商品名・担当者）</p>
-  <select id="groupCol"></select>
+  <select id="groupCol" aria-label="まとめる列（何でまとめるか）"></select>
   <p style="font-size:13.5px;margin-top:14px"><b>何を合計しますか？</b>（数字の列を自動で見つけています）</p>
   <div class="chks" id="numCols"></div>
   <p style="margin-top:18px"><button class="btn" id="runBtn">集計する</button></p>
@@ -307,7 +308,7 @@ function renderMapping(){
       const opts = [`<option value="-1">（なし）</option>`]
         .concat(f.headers.map((h, hi) =>
           `<option value="${hi}" ${state.mapping[fi][ui]===hi?"selected":""}>${esc(h)}</option>`));
-      return `<td><select data-fi="${fi}" data-ui="${ui}">${opts.join("")}</select></td>`;
+      return `<td><select data-fi="${fi}" data-ui="${ui}" aria-label="${esc(f.name)}の「${esc(u)}」に対応する列">${opts.join("")}</select></td>`;
     }).join("");
     return `<tr><td><b>${esc(u)}</b></td>${cells}</tr>`;
   }).join("");
@@ -470,6 +471,7 @@ function download(){
 const drop = document.getElementById("drop");
 const fileInput = document.getElementById("fileInput");
 drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); } });
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles(e.dataTransfer.files); });
