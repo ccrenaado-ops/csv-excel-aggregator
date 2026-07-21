@@ -527,7 +527,9 @@ drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles(e.dataTransfer.files); });
-fileInput.addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
+// input.value を空にすると e.target.files（FileList）自体が空になるため、先に配列へ取り出してから渡す。
+// （value のクリアは、同じファイルをもう一度選び直せるようにするために必要）
+fileInput.addEventListener("change", e => { const files = Array.from(e.target.files); e.target.value = ""; handleFiles(files); });
 document.getElementById("runBtn").addEventListener("click", runAggregate);
 document.getElementById("dlBtn").addEventListener("click", download);
 </script>
